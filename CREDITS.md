@@ -56,7 +56,17 @@ Merci aux développeurs pour leurs émulateurs qui permettent de faire revivre l
 
 Le patcher web du dossier `patcher/` embarque **xdelta3**, l'outil de patch différentiel créé par **Joshua MacDonald** ([xdelta](https://github.com/jmacd/xdelta)), ici compilé en WebAssembly. Il s'exécute entièrement côté navigateur. Ce composant reste soumis à sa propre licence, distincte de celles de ce dépôt.
 
-L'interface du patcher et de l'outil utilise [Tailwind CSS](https://tailwindcss.com/) (MIT) et les icônes [Lucide](https://lucide.dev/) (ISC), chargés depuis leurs CDN respectifs.
+Le patcher web embarque, sous `patcher/vendor/` et avec des versions épinglées, les composants suivants, de sorte qu'il fonctionne hors ligne et sans dépendre d'un service tiers :
+
+| Composant | Version | Licence | Fichier de licence |
+|---|---|---|---|
+| [Tailwind CSS](https://tailwindcss.com/) (CSS précompilé) | 3.4.17 | MIT | [patcher/vendor/tailwind/LICENSE](./patcher/vendor/tailwind/LICENSE) |
+| [Lucide](https://lucide.dev/) (icônes) | 1.91.0 | ISC | [patcher/vendor/lucide/LICENSE](./patcher/vendor/lucide/LICENSE) |
+| [Outfit](https://github.com/Outfitio/Outfit-Fonts) (police) | — | SIL OFL 1.1 | [patcher/vendor/outfit/OFL.txt](./patcher/vendor/outfit/OFL.txt) |
+
+Le détail de ces fichiers est dans [patcher/vendor/README.md](./patcher/vendor/README.md).
+
+L'interface de l'outil de recompilation (`tool/dist`) charge encore ces bibliothèques depuis leurs CDN respectifs : elle n'est pas concernée par cet embarquement et nécessite une connexion.
 
 <br/>
 

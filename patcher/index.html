@@ -6,34 +6,8 @@
   <title>Jack Bros. VB - Web Patcher</title>
   <meta name="description" content="Patcher officiel pour Jack Bros. (Virtual Boy) FR" />
   
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <script src="https://unpkg.com/lucide@latest"></script>
-
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: { sans: ['Outfit', 'sans-serif'] },
-          animation: {
-            'blob': 'blob 10s infinite',
-            'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-          },
-          keyframes: {
-            blob: {
-              '0%': { transform: 'translate(0px, 0px) scale(1)' },
-              '33%': { transform: 'translate(30px, -50px) scale(1.1)' },
-              '66%': { transform: 'translate(-20px, 20px) scale(0.9)' },
-              '100%': { transform: 'translate(0px, 0px) scale(1)' },
-            }
-          }
-        }
-      }
-    }
-  </script>
+  <link rel="stylesheet" href="./vendor/outfit/outfit.css">
+  <script src="./vendor/lucide/lucide.min.js"></script>
 
   <style>
     body {
@@ -99,6 +73,7 @@
       to { background-position: 0 0; }
     }
   </style>
+  <link rel="stylesheet" href="./vendor/tailwind/tailwind.css">
 </head>
 <body class="relative flex flex-col items-center justify-center p-4 sm:p-8">
 
@@ -113,7 +88,7 @@
     
     <!-- Top Action Bar -->
     <div class="w-full flex justify-end mb-4 relative z-20">
-      <a href="https://github.com/chenetulipe/P2-FR-IS-PSP/releases/latest" target="_blank" class="glass-button flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium text-sky-100 hover:text-white group">
+      <a href="https://github.com/Grimoire-du-Coeur/JackBros-FR-VB/releases/latest" target="_blank" rel="noopener noreferrer" class="glass-button flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium text-sky-100 hover:text-white group">
         <i data-lucide="download-cloud" class="w-4 h-4 group-hover:scale-110 transition-transform"></i>
         <span>Télécharger le dernier Patch FR (.xdelta)</span>
       </a>
@@ -297,6 +272,7 @@
           zone.classList.remove('loaded');
           zone.classList.add('border-red-500', 'bg-red-500/10');
           lbl.textContent = 'Extension invalide';
+          lbl.classList.remove('text-slate-500');
           lbl.classList.add('text-red-400');
           return;
         }

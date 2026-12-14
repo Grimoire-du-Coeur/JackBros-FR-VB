@@ -1,0 +1,26 @@
+# Rappel mensuel groupe pour les actions GitHub et les dependances Python.
+# Dependabot ne suit PAS les ressources navigateur embarquees dans
+# patcher/vendor/ : elles se mettent a jour a la main, selon
+# patcher/vendor/README.md.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: "ci"
+
+  - package-ecosystem: "pip"
+    directory: "/tool"
+    schedule:
+      interval: "monthly"
+    groups:
+      python:
+        patterns: ["*"]
+    commit-message:
+      prefix: "build"
+    open-pull-requests-limit: 3

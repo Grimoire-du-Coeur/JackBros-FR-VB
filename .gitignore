@@ -21,3 +21,6 @@ Thumbs.db
 
 # Sorties generees par l'outil
 traduction/JackBros_EXTRAIT.json
+
+# Dépendances Node éventuellement créées par npx (build Tailwind du patcher)
+node_modules/

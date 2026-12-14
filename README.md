@@ -92,7 +92,7 @@ Si vos empreintes ne correspondent pas, le patch échouera : votre dump n'est pa
 
 ### Méthode 1 — le patcher web inclus *(recommandé)*
 
-Le dépôt embarque un patcher xdelta3 compilé en WebAssembly. Il tourne **entièrement dans votre navigateur** : rien n'est envoyé nulle part, et il fonctionne hors ligne.
+Le dépôt embarque un patcher xdelta3 compilé en WebAssembly. Il tourne **entièrement dans votre navigateur** : rien n'est envoyé nulle part, et il fonctionne hors ligne (polices, icônes et styles sont embarqués dans le dépôt).
 
 1. Téléchargez `Jack Bros. (USA) [T-Fr v1.0 chenetulipe].xdelta` depuis les **[Releases](https://github.com/Grimoire-du-Coeur/JackBros-FR-VB/releases)**.
 2. Double-cliquez sur `patcher/lancer_patcher.bat` — votre navigateur s'ouvre sur le patcher local.
@@ -164,15 +164,21 @@ JackBros-FR-VB/
 │   └── JackBros_FR.json      # les 142 textes, originaux et traduits
 ├── patcher/                  # patcher web local, xdelta3 en WebAssembly
 │   ├── index.html
-│   └── lancer_patcher.bat
+│   ├── lancer_patcher.bat
+│   ├── vendor/               #   Tailwind, Lucide, Outfit embarqués (+ licences)
+│   └── _src/                 #   sources pour régénérer le CSS embarqué
 ├── tool/                     # moteur de recompilation + interface web
 │   ├── core_engine.py        #   encodage texte et réinjection en ROM
 │   ├── server.py             #   serveur local FastAPI
 │   ├── verifier_traduction.py#   valide la traduction, sans ROM
+│   ├── verifier_patcher.py   #   valide le patcher embarqué, sans ROM
 │   ├── test_core_engine.py   #   tests du moteur, sans ROM
 │   └── dist/                 #   interface
 ├── assets/                   # bandeau, schémas, captures
 │   └── _src/                 #   générateurs des SVG animés
+├── .github/                  # intégration continue
+│   ├── workflows/ci.yml      #   vérifications à chaque push et pull request
+│   └── dependabot.yml        #   mises à jour automatiques
 ├── start.bat                 # lance l'outil de recompilation
 ├── DOCUMENTATION.md          # notes de romhacking sur la ROM
 ├── CREDITS.md                # crédits et travaux antérieurs
@@ -205,7 +211,7 @@ Ce dépôt mêle du code et une œuvre de traduction, qui ne relèvent pas de la
 | Le code — `tool/`, `patcher/`, scripts | **[GPL-3.0](./LICENSE)** |
 | La traduction — `traduction/JackBros_FR.json`, textes du dépôt | **[CC BY-NC-SA 4.0](./LICENSE-TRADUCTION)** |
 
-Le patcher embarque **xdelta3** compilé en WebAssembly, sous sa propre licence (voir [CREDITS.md](./CREDITS.md)).
+Le patcher embarque **xdelta3** compilé en WebAssembly, sous sa propre licence (voir [CREDITS.md](./CREDITS.md)), ainsi que Tailwind CSS, Lucide et la police Outfit, embarqués sous `patcher/vendor/` avec leurs licences (voir [CREDITS.md](./CREDITS.md) et [patcher/vendor/README.md](./patcher/vendor/README.md)).
 
 <br/>
 
