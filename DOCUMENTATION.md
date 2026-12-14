@@ -83,8 +83,9 @@ Une page traduite doit donc respecter **deux** contraintes : ne pas dépasser `s
 |---|---|
 | `python tool/verifier_traduction.py` | Valide la traduction : encodage, tailles, zones partagées |
 | `python tool/test_core_engine.py` | Teste le moteur : tables, aller-retour, refus des cas invalides |
+| `python tool/verifier_patcher.py` | Contrôle le patcher web embarqué (ressources locales, aucune dépendance externe) |
 
-Aucune ROM ni dépendance externe n'est nécessaire pour les exécuter.
+Aucune ROM ni dépendance externe n'est nécessaire pour les exécuter. Ces contrôles sont rejoués automatiquement à chaque push et pull request par le workflow [`.github/workflows/ci.yml`](./.github/workflows/ci.yml).
 
 <br/>
 
