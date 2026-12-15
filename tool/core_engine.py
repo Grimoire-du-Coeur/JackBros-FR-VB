@@ -17,10 +17,10 @@ import os
 # --------------------------------------------------------------------------
 # Balises de contrôle, communes aux deux polices
 # --------------------------------------------------------------------------
-CTRL_END = 0x02       # fin de réplique
-CTRL_NEWLINE = 0x05   # retour à la ligne
-CTRL_PAGE = 0x06      # saut de page (attend une touche)
-PADDING = 0x00        # espace, et octet de remplissage
+CTRL_END = 0x02  # fin de réplique
+CTRL_NEWLINE = 0x05  # retour à la ligne
+CTRL_PAGE = 0x06  # saut de page (attend une touche)
+PADDING = 0x00  # espace, et octet de remplissage
 
 
 def _table(ponctuation, decalage_minuscules):
@@ -41,18 +41,38 @@ def _table(ponctuation, decalage_minuscules):
 # Attention : cette police n'a pas de tiret. L'octet 0x3E affiche un « # », ce
 # qui transformait « Bats-le » en « Bats#le ». Le tiret est donc encodé comme
 # une espace (voir DOCUMENTATION.md).
-TABLE_F1 = _table({
-    '!': 0x34, '.': 0x75, ',': 0x74, "'": 0x7A, '=': 0x4F, '?': 0x7B,
-    ':': 0x37, '[': 0x78, ']': 0x79, '(': 0x39, ')': 0x3A,
-    '-': PADDING,
-}, decalage_minuscules=7)
+TABLE_F1 = _table(
+    {
+        '!': 0x34,
+        '.': 0x75,
+        ',': 0x74,
+        "'": 0x7A,
+        '=': 0x4F,
+        '?': 0x7B,
+        ':': 0x37,
+        '[': 0x78,
+        ']': 0x79,
+        '(': 0x39,
+        ')': 0x3A,
+        '-': PADDING,
+    },
+    decalage_minuscules=7,
+)
 
 # Police 2 : écran-titre, cinématiques et fins de mondes (26 à 28 caractères
 # par ligne). Ici le tiret existe bien, à l'octet 0x3F.
-TABLE_F2 = _table({
-    '.': 0x40, ',': 0x3E, "'": 0x45, ':': 0x41, '?': 0x42, '!': 0x34,
-    '-': 0x3F,
-}, decalage_minuscules=1)
+TABLE_F2 = _table(
+    {
+        '.': 0x40,
+        ',': 0x3E,
+        "'": 0x45,
+        ':': 0x41,
+        '?': 0x42,
+        '!': 0x34,
+        '-': 0x3F,
+    },
+    decalage_minuscules=1,
+)
 
 
 def table_pour(font):
@@ -92,15 +112,15 @@ def encoder_texte(texte, font, id_entree=None):
     out = bytearray()
     i = 0
     while i < len(texte):
-        if texte[i:i + 5] == '<END>':
+        if texte[i : i + 5] == '<END>':
             out.append(CTRL_END)
             i += 5
             continue
-        if texte[i:i + 6] == '<PAGE>':
+        if texte[i : i + 6] == '<PAGE>':
             out.append(CTRL_PAGE)
             i += 6
             continue
-        if texte[i:i + 2] == '\\n':          # retour à la ligne écrit « \n »
+        if texte[i : i + 2] == '\\n':  # retour à la ligne écrit « \n »
             out.append(CTRL_NEWLINE)
             i += 2
             continue
@@ -111,7 +131,8 @@ def encoder_texte(texte, font, id_entree=None):
             raise ErreurEncodage(
                 "Caractère %r absent de la police %d%s. La cartouche n'a ni "
                 "accents ni symboles hors de sa table : voir DOCUMENTATION.md."
-                % (c, font, ou))
+                % (c, font, ou)
+            )
         out.append(table[c])
         i += 1
     return bytes(out)
@@ -126,7 +147,7 @@ def decoder_slot(rom_bytes, offset, slot_size, font):
     inverse = INVERSE_F2 if font == 2 else INVERSE_F1
     out = []
     fin_trouvee = False
-    for octet in rom_bytes[offset:offset + slot_size]:
+    for octet in rom_bytes[offset : offset + slot_size]:
         if octet == CTRL_END:
             out.append('<END>')
             fin_trouvee = True
@@ -160,22 +181,28 @@ def extract_all_text(rom_path, out_json_path, logger=None):
     with open(rom_path, 'rb') as f:
         rom = f.read()
 
-    reference = os.path.join(os.path.dirname(__file__), '..', 'traduction',
-                             'JackBros_FR.json')
+    reference = os.path.join(
+        os.path.dirname(__file__), '..', 'traduction', 'JackBros_FR.json'
+    )
     if not os.path.exists(reference):
-        reference = os.path.join(os.path.dirname(__file__), 'traduction',
-                                 'JackBros_FR.json')
+        reference = os.path.join(
+            os.path.dirname(__file__), 'traduction', 'JackBros_FR.json'
+        )
     if not os.path.exists(reference):
         raise FileNotFoundError(
             "Cartographie introuvable : traduction/JackBros_FR.json est "
-            "nécessaire pour savoir où lire dans la ROM.")
+            "nécessaire pour savoir où lire dans la ROM."
+        )
 
     with open(reference, 'r', encoding='utf-8') as f:
         entrees = json.load(f)
 
     if logger:
-        logger('Lecture de %d emplacements dans %s...'
-               % (len(entrees), os.path.basename(rom_path)), 'info')
+        logger(
+            'Lecture de %d emplacements dans %s...'
+            % (len(entrees), os.path.basename(rom_path)),
+            'info',
+        )
 
     hors_limites = 0
     resultat = []
@@ -186,25 +213,33 @@ def extract_all_text(rom_path, out_json_path, logger=None):
             lu = ''
         else:
             lu = decoder_slot(rom, e['offset'], e['slot_size'], e['font'])
-        resultat.append({
-            'id': e['id'],
-            'offset': e['offset'],
-            'slot_size': e['slot_size'],
-            'font': e['font'],
-            'texte_orig': lu,
-            'texte_fr': e.get('texte_fr') or lu,
-        })
+        resultat.append(
+            {
+                'id': e['id'],
+                'offset': e['offset'],
+                'slot_size': e['slot_size'],
+                'font': e['font'],
+                'texte_orig': lu,
+                'texte_fr': e.get('texte_fr') or lu,
+            }
+        )
 
     if hors_limites and logger:
-        logger('%d emplacements dépassent la taille de ce fichier : est-ce '
-               'bien une ROM Virtual Boy de 1 Mio ?' % hors_limites, 'warn')
+        logger(
+            '%d emplacements dépassent la taille de ce fichier : est-ce '
+            'bien une ROM Virtual Boy de 1 Mio ?' % hors_limites,
+            'warn',
+        )
 
     with open(out_json_path, 'w', encoding='utf-8') as f:
         json.dump(resultat, f, indent=4, ensure_ascii=False)
 
     if logger:
-        logger('[OK] %d répliques extraites dans %s'
-               % (len(resultat), os.path.basename(out_json_path)), 'success')
+        logger(
+            '[OK] %d répliques extraites dans %s'
+            % (len(resultat), os.path.basename(out_json_path)),
+            'success',
+        )
     return len(resultat)
 
 
@@ -236,20 +271,20 @@ def encode_and_insert_text(rom_bytes, json_path, logger=None):
             raise ErreurEncodage(
                 "Le texte id %s ne tient pas : %d octets pour un emplacement "
                 "de %d. Raccourcissez-le de %d caractère(s).\n  %r"
-                % (e.get('id'), len(encode), slot_size,
-                   len(encode) - slot_size, texte))
+                % (e.get('id'), len(encode), slot_size, len(encode) - slot_size, texte)
+            )
 
         if offset + slot_size > len(rom):
             raise ErreurEncodage(
                 "Le texte id %s pointe en dehors de la ROM (offset %d, taille "
                 "%d, ROM de %d octets). Vérifiez que la ROM est la bonne."
-                % (e.get('id'), offset, slot_size, len(rom)))
+                % (e.get('id'), offset, slot_size, len(rom))
+            )
 
-        rom[offset:offset + len(encode)] = encode
+        rom[offset : offset + len(encode)] = encode
         for j in range(len(encode), slot_size):
             rom[offset + j] = PADDING
 
     if logger:
-        logger('[OK] Les %d répliques ont été réinjectées.' % len(entrees),
-               'success')
+        logger('[OK] Les %d répliques ont été réinjectées.' % len(entrees), 'success')
     return bytes(rom)

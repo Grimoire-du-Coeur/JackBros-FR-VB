@@ -61,16 +61,16 @@ def debuts_de_page(texte, font, id_entree):
     position = 0
     i = 0
     while i < len(texte):
-        if texte[i:i + 6] == '<PAGE>':
+        if texte[i : i + 6] == '<PAGE>':
             position += 1
             i += 6
             debuts.append(position)
             continue
-        if texte[i:i + 5] == '<END>':
+        if texte[i : i + 5] == '<END>':
             position += 1
             i += 5
             continue
-        if texte[i:i + 2] == '\\n':
+        if texte[i : i + 2] == '\\n':
             position += 1
             i += 2
             continue
@@ -95,10 +95,9 @@ def incoherences(entrees, champ):
         # s'arrête là. Qu'une réplique voisine occupe le remplissage qui suit
         # est normal et sans effet.
         utile = voulu.find(b'\x02') + 1 or len(voulu)
-        reel = bytes(rom[e['offset']:e['offset'] + utile])
+        reel = bytes(rom[e['offset'] : e['offset'] + utile])
         if reel != voulu[:utile]:
-            touchees[e['id']] = next(i for i in range(utile)
-                                     if voulu[i] != reel[i])
+            touchees[e['id']] = next(i for i in range(utile) if voulu[i] != reel[i])
     return touchees
 
 
@@ -119,13 +118,16 @@ def main():
             problemes += 1
             continue
         if len(octets) > e['slot_size']:
-            print('  ERREUR id %-4s dépasse de %d octet(s) (%d > %d)'
-                  % (e['id'], len(octets) - e['slot_size'], len(octets),
-                     e['slot_size']))
+            print(
+                '  ERREUR id %-4s dépasse de %d octet(s) (%d > %d)'
+                % (e['id'], len(octets) - e['slot_size'], len(octets), e['slot_size'])
+            )
             problemes += 1
     if not problemes:
-        print('  ok   les %d répliques s\'encodent et tiennent dans leur '
-              'emplacement' % len(entrees))
+        print(
+            '  ok   les %d répliques s\'encodent et tiennent dans leur '
+            'emplacement' % len(entrees)
+        )
 
     # ---- 3 : chevauchements ----------------------------------------------
     print('\n[2] Chevauchements d\'emplacements')
@@ -136,9 +138,11 @@ def main():
     preexistantes = sorted(set(actuel) & set(base))
 
     if preexistantes:
-        print('  info %d réplique(s) déjà dans ce cas en anglais, donc '
-              'inhérentes à la cartouche : %s'
-              % (len(preexistantes), ', '.join('id %s' % i for i in preexistantes)))
+        print(
+            '  info %d réplique(s) déjà dans ce cas en anglais, donc '
+            'inhérentes à la cartouche : %s'
+            % (len(preexistantes), ', '.join('id %s' % i for i in preexistantes))
+        )
 
     if not regressions:
         print('  ok   la traduction n\'introduit aucun chevauchement incohérent')
@@ -146,34 +150,46 @@ def main():
         e = par_id[id_]
         rupture = actuel[id_]
         # quelle réplique partage cette zone, et à partir de quel octet ?
-        voisins = [v for v in entrees
-                   if v['id'] != id_
-                   and v['offset'] < e['offset'] + e['slot_size']
-                   and e['offset'] < v['offset'] + v['slot_size']]
-        print('\n  ERREUR id %s : le texte français est tronqué en ROM à '
-              'partir de l\'octet %d' % (id_, rupture))
+        voisins = [
+            v
+            for v in entrees
+            if v['id'] != id_
+            and v['offset'] < e['offset'] + e['slot_size']
+            and e['offset'] < v['offset'] + v['slot_size']
+        ]
+        print(
+            '\n  ERREUR id %s : le texte français est tronqué en ROM à '
+            'partir de l\'octet %d' % (id_, rupture)
+        )
         taille = len(encoder_texte(e['texte_fr'], e['font'], id_))
         for v in voisins:
             debut = v['offset'] - e['offset']
             if not 0 <= debut < taille:
                 continue
-            print('        la réplique id %s est écrite à l\'octet %d de '
-                  'celle-ci' % (v['id'], debut))
+            print(
+                '        la réplique id %s est écrite à l\'octet %d de '
+                'celle-ci' % (v['id'], debut)
+            )
             frontieres = debuts_de_page(e['texte_fr'], e['font'], id_)
             proche = min(frontieres, key=lambda p: abs(p - debut))
             numero = frontieres.index(proche) + 1
-            print('        or sa page %d commence à l\'octet %d'
-                  % (numero, proche))
-            print('        => il faut rallonger de %d octet(s) ce qui précède '
-                  'la page %d' % (debut - proche, numero))
-        print('        conséquence en jeu : au passage de page, un fragment '
-              'du texte s\'affiche en double.')
+            print('        or sa page %d commence à l\'octet %d' % (numero, proche))
+            print(
+                '        => il faut rallonger de %d octet(s) ce qui précède '
+                'la page %d' % (debut - proche, numero)
+            )
+        print(
+            '        conséquence en jeu : au passage de page, un fragment '
+            'du texte s\'affiche en double.'
+        )
         problemes += 1
 
     print('\n' + '-' * 62)
     if problemes:
-        print('%d problème(s). La ROM peut être compilée, mais ces textes '
-              's\'afficheront mal.' % problemes)
+        print(
+            '%d problème(s). La ROM peut être compilée, mais ces textes '
+            's\'afficheront mal.' % problemes
+        )
         return 1
     print('Traduction valide.')
     return 0

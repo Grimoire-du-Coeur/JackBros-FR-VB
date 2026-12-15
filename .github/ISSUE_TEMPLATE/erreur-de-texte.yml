@@ -1,0 +1,54 @@
+name: Erreur de texte
+description: Signaler une coquille, un contresens ou un texte qui déborde dans la traduction.
+title: "[Texte] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Merci ! Une issue par texte, si possible. La police du jeu n'a pas d'accents et la police des dialogues n'a pas de tiret : ce ne sont pas des erreurs (voir DOCUMENTATION.md).
+  - type: dropdown
+    id: ecran
+    attributes:
+      label: Écran ou monde
+      options:
+        - Écran-titre et menus
+        - Introduction d'Halloween
+        - Forêt des Fées
+        - Caverne du Faucheur
+        - Temple du Cauchemar
+        - Ventre Dragon
+        - Fort Mecha
+        - Palais Cristal
+        - Fin du jeu
+        - Autre / je ne sais pas
+    validations:
+      required: true
+  - type: textarea
+    id: original
+    attributes:
+      label: Texte original (anglais)
+      description: Si vous le connaissez. Il figure dans le champ `texte_orig` de `traduction/JackBros_FR.json`.
+    validations:
+      required: false
+  - type: textarea
+    id: actuel
+    attributes:
+      label: Texte français actuel
+      description: Tel qu'il s'affiche à l'écran.
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Suggestion
+      description: Votre proposition, ou ce qui ne va pas. Chaque texte a une taille maximale en octets ; une proposition plus longue devra être raccourcie.
+    validations:
+      required: true
+  - type: textarea
+    id: capture
+    attributes:
+      label: Capture d'écran
+      description: Glissez l'image ici. Indiquez aussi l'émulateur ou la console utilisée.
+    validations:
+      required: false

@@ -1,0 +1,17 @@
+# Fins de ligne : LF dans le dépôt, conversion décidée par Git selon le poste.
+* text=auto
+
+# Les scripts Windows doivent rester en CRLF sur le disque.
+*.bat text eol=crlf
+
+# Ressources tierces du patcher : toujours en LF sur le disque, pour que les
+# empreintes SHA-256 de patcher/vendor/README.md restent vraies sur tout poste.
+patcher/vendor/** text eol=lf
+
+# Binaires : jamais convertis ni comparés en texte.
+*.wasm binary
+*.woff2 binary
+*.png binary
+*.jpg binary
+*.vb binary
+*.xdelta binary

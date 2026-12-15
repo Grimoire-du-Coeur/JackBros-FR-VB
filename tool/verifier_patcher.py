@@ -36,8 +36,7 @@ PATCHER = ROOT / 'patcher'
 DEPOT = 'github.com/Grimoire-du-Coeur/JackBros-FR-VB'
 VERSION_LUCIDE = 'lucide v1.91.0'
 VERSION_TAILWIND = 'tailwindcss v3.4.17'
-LICENCES = ('vendor/lucide/LICENSE', 'vendor/tailwind/LICENSE',
-            'vendor/outfit/OFL.txt')
+LICENCES = ('vendor/lucide/LICENSE', 'vendor/tailwind/LICENSE', 'vendor/outfit/OFL.txt')
 
 # Classes utilisées mais volontairement absentes de tailwind.css :
 #   group   : marqueur Tailwind (sert aux variantes group-hover), sans règle ;
@@ -57,7 +56,7 @@ class Analyseur(HTMLParser):
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
-        self.ressources = []   # (balise, attribut, valeur)
+        self.ressources = []  # (balise, attribut, valeur)
         self.classes = []
         self.icones = []
         self.liens_a = []
@@ -105,14 +104,16 @@ def est_externe(valeur):
 
 def est_locale(valeur):
     v = valeur.strip()
-    return bool(v) and not est_externe(v) and not v.startswith(
-        ('#', 'data:', 'mailto:', 'javascript:', 'blob:'))
+    return (
+        bool(v)
+        and not est_externe(v)
+        and not v.startswith(('#', 'data:', 'mailto:', 'javascript:', 'blob:'))
+    )
 
 
 def css_externe(css):
     """Motifs interdits dans une feuille de style."""
-    return [m for m in ('@import', 'url(http') if m in css.replace(' ', '')
-            or m in css]
+    return [m for m in ('@import', 'url(http') if m in css.replace(' ', '') or m in css]
 
 
 def urls_css(css):
@@ -126,8 +127,7 @@ def classes_js(js):
     """Jetons de classe tirés du JS : classList.*, className =, et
     class="..." dans les gabarits."""
     out = []
-    for m in re.finditer(r'classList\.(?:add|remove|replace|toggle)\(([^)]*)\)',
-                         js):
+    for m in re.finditer(r'classList\.(?:add|remove|replace|toggle)\(([^)]*)\)', js):
         for s in re.finditer(r'([\'"])(.*?)\1', m.group(1)):
             out.extend(s.group(2).split())
     for m in re.finditer(r'className\s*=\s*([\'"])(.*?)\1', js):
@@ -151,7 +151,7 @@ def classes_definies(css):
         while i < n:
             c = css[i]
             if c == '\\' and i + 1 < n:
-                m = re.match(r'[0-9a-fA-F]{1,6}[ \t\n]?', css[i + 1:])
+                m = re.match(r'[0-9a-fA-F]{1,6}[ \t\n]?', css[i + 1 :])
                 if m:
                     jeton += chr(int(m.group(0).strip(), 16))
                     i += 1 + len(m.group(0))
@@ -173,18 +173,25 @@ def nom_pascal(nom):
 
 
 def icone_presente(nom, lucide_js):
-    return re.search(r'(?<![A-Za-z0-9_$])%s(?![A-Za-z0-9_$])'
-                     % re.escape(nom_pascal(nom)), lucide_js) is not None
+    return (
+        re.search(
+            r'(?<![A-Za-z0-9_$])%s(?![A-Za-z0-9_$])' % re.escape(nom_pascal(nom)),
+            lucide_js,
+        )
+        is not None
+    )
 
 
 def icones_js(js):
-    return re.findall(r'setAttribute\(\s*[\'"]data-lucide[\'"]\s*,\s*'
-                      r'[\'"]([^\'"]+)[\'"]', js)
+    return re.findall(
+        r'setAttribute\(\s*[\'"]data-lucide[\'"]\s*,\s*'
+        r'[\'"]([^\'"]+)[\'"]',
+        js,
+    )
 
 
 def liens_github_invalides(liens):
-    return [h for h in liens
-            if 'github.com' in h and DEPOT.lower() not in h.lower()]
+    return [h for h in liens if 'github.com' in h and DEPOT.lower() not in h.lower()]
 
 
 def verifier(patcher):
@@ -203,8 +210,9 @@ def verifier(patcher):
     for tag, attr, val in a.ressources:
         if est_externe(val):
             erreurs.append('ressource externe : <%s %s="%s">' % (tag, attr, val))
-    for css, nom in [(c, 'index.html <style>') for c in a.styles] + \
-            [(lire(p), str(p.relative_to(patcher))) for p in css_vendor]:
+    for css, nom in [(c, 'index.html <style>') for c in a.styles] + [
+        (lire(p), str(p.relative_to(patcher))) for p in css_vendor
+    ]:
         for motif in css_externe(css):
             erreurs.append('%s contient "%s"' % (nom, motif))
     if len(erreurs) == n0:
@@ -236,8 +244,10 @@ def verifier(patcher):
 
     # ---- 3 : versions et licences ---------------------------------------
     n0 = len(erreurs)
-    for rel, attendu in (('vendor/lucide/lucide.min.js', VERSION_LUCIDE),
-                         ('vendor/tailwind/tailwind.css', VERSION_TAILWIND)):
+    for rel, attendu in (
+        ('vendor/lucide/lucide.min.js', VERSION_LUCIDE),
+        ('vendor/tailwind/tailwind.css', VERSION_TAILWIND),
+    ):
         p = patcher / rel
         if not p.is_file():
             erreurs.append('%s manquant' % rel)
@@ -250,8 +260,10 @@ def verifier(patcher):
     if '@latest' in html:
         erreurs.append('index.html contient "@latest"')
     if len(erreurs) == n0:
-        oks.append('versions épinglées (%s, %s) et licences présentes'
-                   % (VERSION_LUCIDE, VERSION_TAILWIND))
+        oks.append(
+            'versions épinglées (%s, %s) et licences présentes'
+            % (VERSION_LUCIDE, VERSION_TAILWIND)
+        )
 
     # ---- 4 : liens GitHub -----------------------------------------------
     n0 = len(erreurs)
@@ -271,12 +283,13 @@ def verifier(patcher):
         utilisees = set(a.classes) | set(classes_js(js))
         manquantes = sorted(utilisees - definies - CLASSES_TOLEREES)
         if manquantes:
-            erreurs.append('classes absentes de tailwind.css : %s. '
-                           'Reconstruire la feuille : voir patcher/_src/README.md'
-                           % ', '.join(manquantes))
+            erreurs.append(
+                'classes absentes de tailwind.css : %s. '
+                'Reconstruire la feuille : voir patcher/_src/README.md'
+                % ', '.join(manquantes)
+            )
         else:
-            oks.append('tailwind.css couvre les %d classes utilisées'
-                       % len(utilisees))
+            oks.append('tailwind.css couvre les %d classes utilisées' % len(utilisees))
 
     # ---- 6 : icônes lucide ----------------------------------------------
     p = patcher / 'vendor/lucide/lucide.min.js'
@@ -285,8 +298,9 @@ def verifier(patcher):
         noms = sorted(set(a.icones) | set(icones_js(js)))
         absentes = [n for n in noms if not icone_presente(n, lucide)]
         if absentes:
-            erreurs.append('icônes absentes de lucide.min.js : %s'
-                           % ', '.join(absentes))
+            erreurs.append(
+                'icônes absentes de lucide.min.js : %s' % ', '.join(absentes)
+            )
         else:
             oks.append('les %d icônes lucide existent' % len(noms))
     return erreurs, oks
@@ -294,8 +308,11 @@ def verifier(patcher):
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split('\n')[1])
-    parser.add_argument('--racine', default=str(PATCHER),
-                        help='dossier patcher à contrôler (défaut : patcher/)')
+    parser.add_argument(
+        '--racine',
+        default=str(PATCHER),
+        help='dossier patcher à contrôler (défaut : patcher/)',
+    )
     args = parser.parse_args()
     patcher = Path(args.racine).resolve()
 

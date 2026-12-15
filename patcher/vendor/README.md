@@ -44,12 +44,11 @@ sha256sum tailwind/* lucide/* outfit/*
 
 ### Fins de ligne
 
-Les fichiers texte (`.css`, `.js`, `LICENSE`, `OFL.txt`) sont en LF sur le disque, et les hashes
-ci-dessus correspondent à ces octets. Le dépôt n'a pas de `.gitattributes` ; avec
-`core.autocrlf=true` (réglage Git de certains postes Windows), un checkout peut convertir ces
-fichiers en CRLF et changer leurs empreintes. Sous Linux (CI) et avec `autocrlf` désactivé, les
-octets sont identiques à ceux d'ici. Les `.woff2` sont binaires et ne sont jamais convertis. En
-cas d'écart sur un poste Windows, comparer après `tr -d '\r'` avant de conclure à une altération.
+Les fichiers texte (`.css`, `.js`, `LICENSE`, `OFL.txt`) sont en LF, et les hashes
+ci-dessus correspondent à ces octets. Le `.gitattributes` du dépôt force LF pour
+`patcher/vendor/**` (`text eol=lf`) et marque les `.woff2` comme binaires : les hashes sont donc
+les mêmes sur toutes les machines, quel que soit `core.autocrlf`. Si un écart apparaît sur un
+clone fait avant ce réglage, refaire un checkout des fichiers ou comparer après `tr -d '\r'`.
 
 ## Reconstruire le CSS Tailwind
 
