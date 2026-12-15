@@ -9,9 +9,8 @@ import sys
 import json
 import threading
 from pathlib import Path
-from typing import Optional
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import JSONResponse, FileResponse
+from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
@@ -69,18 +68,22 @@ def rom_existante(chemin: str) -> Path:
         raise HTTPException(status_code=400, detail=f"ROM introuvable : {rom}")
     return rom
 
+
 progress_state = {"current": 0, "task": "", "logs": []}
 progress_lock = threading.Lock()
+
 
 def update_progress(percent: float):
     with progress_lock:
         progress_state["current"] = int(percent * 100)
+
 
 def reset_progress(task_name: str):
     with progress_lock:
         progress_state["task"] = task_name
         progress_state["current"] = 0
         progress_state["logs"].clear()
+
 
 def get_logger(work_dir=None):
     def log(msg, level="info"):
@@ -90,35 +93,33 @@ def get_logger(work_dir=None):
             pass
         with progress_lock:
             progress_state["logs"].append({"msg": msg, "type": level.upper()})
+
     return log
+
 
 class RomRequest(BaseModel):
     rom_path: str
     work_dir: str
+
 
 @app.get("/api/progress")
 async def get_progress():
     with progress_lock:
         cur = progress_state["current"]
         task = progress_state["task"]
-        response = {
-            "current": cur,
-            "task": task,
-            "logs": list(progress_state["logs"])
-        }
+        response = {"current": cur, "task": task, "logs": list(progress_state["logs"])}
         progress_state["logs"].clear()
         if cur >= 100:
             progress_state["current"] = 0
             progress_state["task"] = ""
         return response
 
+
 @app.get("/api/default-paths")
 def api_default_paths():
     root_folder = Path(__file__).resolve().parent.parent
-    return {
-        "work_dir": str(root_folder),
-        "rom_path": ""
-    }
+    return {"work_dir": str(root_folder), "rom_path": ""}
+
 
 @app.post("/api/extract-text")
 def api_extract_text(req: RomRequest):
@@ -139,17 +140,25 @@ def api_extract_text(req: RomRequest):
     except (ErreurEncodage, FileNotFoundError) as exc:
         raise HTTPException(status_code=400, detail=str(exc))
     update_progress(1.0)
-    return {"status": "ok", "msg": f"{count} dialogues extraits dans {out_json.name}", "count": count}
+    return {
+        "status": "ok",
+        "msg": f"{count} dialogues extraits dans {out_json.name}",
+        "count": count,
+    }
+
 
 @app.get("/api/get-translations")
 def api_get_translations(work_dir: str):
     w = dossier_de_travail(work_dir)
     target = w / "traduction" / "JackBros_FR.json"
     if not target.exists():
-        raise HTTPException(status_code=404, detail="Fichier traduction/JackBros_FR.json introuvable.")
+        raise HTTPException(
+            status_code=404, detail="Fichier traduction/JackBros_FR.json introuvable."
+        )
     with open(target, 'r', encoding='utf-8') as f:
         data = json.load(f)
     return data
+
 
 @app.post("/api/save-translations")
 def api_save_translations(payload: dict):
@@ -162,6 +171,7 @@ def api_save_translations(payload: dict):
     with open(target, 'w', encoding='utf-8') as f:
         json.dump(data, f, indent=4, ensure_ascii=False)
     return {"status": "ok", "msg": "Traductions sauvegardées avec succès."}
+
 
 @app.post("/api/rebuild-rom")
 def api_rebuild_rom(req: RomRequest):
@@ -176,7 +186,9 @@ def api_rebuild_rom(req: RomRequest):
     update_progress(0.3)
     json_path = w / "traduction" / "JackBros_FR.json"
     if not json_path.exists():
-        raise HTTPException(status_code=404, detail="Fichier traduction/JackBros_FR.json introuvable.")
+        raise HTTPException(
+            status_code=404, detail="Fichier traduction/JackBros_FR.json introuvable."
+        )
 
     try:
         rom_bytes = encode_and_insert_text(rom_bytes, str(json_path), logger)
@@ -193,16 +205,23 @@ def api_rebuild_rom(req: RomRequest):
 
     update_progress(1.0)
     logger(f"[OK] ROM compilée avec succès : {out_rom.name}", "success")
-    return {"status": "ok", "msg": "ROM compilée avec succès !", "out_path": str(out_rom)}
+    return {
+        "status": "ok",
+        "msg": "ROM compilée avec succès !",
+        "out_path": str(out_rom),
+    }
+
 
 @app.get("/")
 def get_index():
     return FileResponse(str(DIST_DIR / "index.html"))
+
 
 app.mount("/", StaticFiles(directory=str(DIST_DIR)), name="static")
 
 if __name__ == "__main__":
     import uvicorn
     import webbrowser
+
     threading.Timer(1.2, lambda: webbrowser.open(f"http://127.0.0.1:{PORT}")).start()
     uvicorn.run(app, host="127.0.0.1", port=PORT, log_level="info")

@@ -1,0 +1,12 @@
+# Configuration de ruff pour tool/*.py (voir CONTRIBUTING.md).
+# Regles limitees aux erreurs reelles : la selection par defaut de ruff
+# imposerait de reecrire du code qui fonctionne.
+target-version = "py312"
+line-length = 88
+
+[lint]
+select = ["E4", "E7", "E9", "F"]
+
+[format]
+# Le depot melange guillemets simples et doubles : on les garde tels quels.
+quote-style = "preserve"

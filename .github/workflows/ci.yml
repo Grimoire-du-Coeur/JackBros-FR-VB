@@ -5,6 +5,7 @@
 # refuse tout fichier de jeu ou de patch suivi par Git.
 # Les actions sont epinglees par SHA complet (tag en commentaire) ;
 # Dependabot propose les mises a jour (voir dependabot.yml).
+# Le job style controle tool/*.py avec ruff (version figee dans tool/requirements-dev.txt, regles dans ruff.toml).
 name: CI
 
 on:
@@ -53,3 +54,24 @@ jobs:
         run: |
           python -m pip install -r tool/requirements.txt
           python -c "import sys; sys.path.insert(0, 'tool'); import server; print('ok')"
+
+  style:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+
+      - name: Installer ruff
+        run: python -m pip install -r tool/requirements-dev.txt
+
+      - name: Ruff (erreurs)
+        run: ruff check tool
+
+      - name: Ruff (formatage)
+        run: ruff format --check tool

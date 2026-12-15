@@ -1,0 +1,3 @@
+# Outils de developpement (non requis pour utiliser l'outil).
+# Version exacte : la CI doit donner le meme resultat que le poste local.
+ruff==0.17.7

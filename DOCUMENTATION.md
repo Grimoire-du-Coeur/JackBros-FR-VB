@@ -84,8 +84,9 @@ Une page traduite doit donc respecter **deux** contraintes : ne pas dépasser `s
 | `python tool/verifier_traduction.py` | Valide la traduction : encodage, tailles, zones partagées |
 | `python tool/test_core_engine.py` | Teste le moteur : tables, aller-retour, refus des cas invalides |
 | `python tool/verifier_patcher.py` | Contrôle le patcher web embarqué (ressources locales, aucune dépendance externe) |
+| `ruff check tool` / `ruff format --check tool` | Style du code Python de `tool/` (ruff, version dans `tool/requirements-dev.txt`) |
 
-Aucune ROM ni dépendance externe n'est nécessaire pour les exécuter. Ces contrôles sont rejoués automatiquement à chaque push et pull request par le workflow [`.github/workflows/ci.yml`](./.github/workflows/ci.yml).
+Les trois premiers scripts n'ont besoin ni de ROM ni de dépendance externe ; ruff s'installe à part. Ces contrôles sont rejoués automatiquement à chaque push et pull request par le workflow [`.github/workflows/ci.yml`](./.github/workflows/ci.yml).
 
 <br/>
 

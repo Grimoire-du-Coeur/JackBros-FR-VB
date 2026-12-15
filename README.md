@@ -110,7 +110,7 @@ Pour inspecter les dialogues en JSON, corriger une tournure ou reconstruire la R
 3. Cliquez sur **Compiler la ROM**.
 
 > [!TIP]
-> Une coquille, un texte qui déborde, un bug d'affichage ? Ouvrez une **[Issue](https://github.com/Grimoire-du-Coeur/JackBros-FR-VB/issues)**.
+> Une coquille, un texte qui déborde, un bug d'affichage ? Ouvrez une **[Issue](https://github.com/Grimoire-du-Coeur/JackBros-FR-VB/issues)**. Pour proposer vous-même la correction, voir [CONTRIBUTING.md](CONTRIBUTING.md).
 
 <br/>
 
@@ -173,12 +173,18 @@ JackBros-FR-VB/
 │   ├── verifier_traduction.py#   valide la traduction, sans ROM
 │   ├── verifier_patcher.py   #   valide le patcher embarqué, sans ROM
 │   ├── test_core_engine.py   #   tests du moteur, sans ROM
+│   ├── requirements-dev.txt  #   ruff, pour le développement
 │   └── dist/                 #   interface
 ├── assets/                   # bandeau, schémas, captures
 │   └── _src/                 #   générateurs des SVG animés
 ├── .github/                  # intégration continue
 │   ├── workflows/ci.yml      #   vérifications à chaque push et pull request
+│   ├── ISSUE_TEMPLATE/       #   formulaire « Erreur de texte »
+│   ├── PULL_REQUEST_TEMPLATE.md
 │   └── dependabot.yml        #   mises à jour automatiques
+├── .gitattributes            # fins de ligne et fichiers binaires
+├── ruff.toml                 # configuration du style Python
+├── CONTRIBUTING.md           # comment corriger un texte, commandes
 ├── start.bat                 # lance l'outil de recompilation
 ├── DOCUMENTATION.md          # notes de romhacking sur la ROM
 ├── CREDITS.md                # crédits et travaux antérieurs
