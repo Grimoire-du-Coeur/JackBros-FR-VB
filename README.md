@@ -11,6 +11,8 @@
 
 <br/><br/>
 
+**Page du projet : [personalegrimoireducoeur.fr/jack-bros](https://personalegrimoireducoeur.fr/jack-bros/)**
+
 **Le premier spin-off de la série *Megami Tensei* n'était jamais sorti en français.**<br/>
 Il l'est maintenant — les 142 textes du jeu, cinématiques et dialogues de boss compris.
 
@@ -100,6 +102,8 @@ Le dépôt embarque un patcher xdelta3 compilé en WebAssembly. Il tourne **enti
 4. Récupérez `Jack Bros (Fr).vb`.
 
 Un patcher en ligne classique comme [Rom Patcher JS](https://www.marcrobledo.com/RomPatcher.js/) fait aussi bien l'affaire.
+
+Le tutoriel d'installation est aussi sur le site : [personalegrimoireducoeur.fr/jack-bros](https://personalegrimoireducoeur.fr/jack-bros/#installer). Le [patcher en ligne](https://personalegrimoireducoeur.fr/patcher/) du Grimoire du Cœur applique également le `.xdelta` directement dans le navigateur.
 
 ### Méthode 2 — recompiler depuis les sources
 
@@ -228,6 +232,18 @@ Le patcher embarque **xdelta3** compilé en WebAssembly, sous sa propre licence 
 Travail de traduction bénévole et indépendant, réalisé par des fans à des fins de préservation et d'accessibilité. Ni affilié, ni approuvé, ni soutenu par Nintendo ou Atlus.
 
 *Jack Bros.*, *Shin Megami Tensei* et leurs personnages sont la propriété d'**Atlus Co., Ltd. / SEGA**. La publicité reproduite plus haut appartient à Atlus et n'est montrée qu'à titre documentaire.
+
+## Liens
+
+- [Page du projet sur le site](https://personalegrimoireducoeur.fr/jack-bros/)
+- [Installation pas à pas](https://personalegrimoireducoeur.fr/jack-bros/#installer)
+- [Patcher en ligne](https://personalegrimoireducoeur.fr/patcher/)
+- [Fiche du jeu](https://personalegrimoireducoeur.fr/jeux/jack-bros-virtual-boy-fr/)
+- [Releases du dépôt](https://github.com/Grimoire-du-Coeur/JackBros-FR-VB/releases)
+
+<br/>
+
+---
 
 <div align="center">
 <br/>
